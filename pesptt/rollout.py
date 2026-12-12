@@ -45,9 +45,9 @@ def rollout(events: pd.DataFrame, processes: pd.DataFrame, H: int, T: int,
             matlab_compat: bool = False):
     """Return (events_H, processes_H). Needs processes.scheddur (solved timetable).
 
-    events_H: event_id 1..H*N, time = absolute scheduled time, hour = period
+    events_H: event_id 1..H*N, time = absolute scheduled time, period = copy 1..H
     index, base_event_id; line_id gets suffix _h<period>.
-    processes_H: from/to are events_H ids; hour, base_from, base_to identify
+    processes_H: from/to are events_H ids; period, base_from, base_to identify
     the one-period process (used to attach keyed delay scenarios).
     """
     if matlab_compat:
@@ -58,7 +58,7 @@ def rollout(events: pd.DataFrame, processes: pd.DataFrame, H: int, T: int,
     A = absolute_times(ev, processes).to_numpy()
 
     evH = pd.concat([ev.assign(line_id=ev["line_id"].astype(str) + f"_h{h}",
-                               time=A + T * (h - 1), hour=h, base_event_id=ev["event_id"])
+                               time=A + T * (h - 1), period=h, base_event_id=ev["event_id"])
                      for h in range(1, H + 1)], ignore_index=True)
     evH["event_id"] = np.arange(1, H * N + 1)
 
@@ -77,7 +77,7 @@ def rollout(events: pd.DataFrame, processes: pd.DataFrame, H: int, T: int,
         p = processes[ok].copy()
         p["from_event_id"] = fi[ok] + 1 + N * (h - 1)
         p["to_event_id"] = tj[ok] + 1 + N * (tgt[ok] - 1)
-        p["hour"] = h
+        p["period"] = h
         p["base_from"] = processes.loc[ok, "from_event_id"].to_numpy()
         p["base_to"] = processes.loc[ok, "to_event_id"].to_numpy()
         parts.append(p)
@@ -100,12 +100,12 @@ def _rollout_matlab(events, processes, H, T):
                 t[i] += T
     ev["time"] = t
     evH = pd.concat([ev.assign(line_id=ev["line_id"].astype(str) + f"_h{h}",
-                               time=ev["time"] + T * (h - 1), hour=h, base_event_id=ev["event_id"])
+                               time=ev["time"] + T * (h - 1), period=h, base_event_id=ev["event_id"])
                      for h in range(1, H + 1)], ignore_index=True)
     evH["event_id"] = np.arange(1, H * N + 1)
     prH = pd.concat([processes.assign(from_event_id=processes["from_event_id"] + N * (h - 1),
                                       to_event_id=processes["to_event_id"] + N * (h - 1),
-                                      hour=h, base_from=processes["from_event_id"],
+                                      period=h, base_from=processes["from_event_id"],
                                       base_to=processes["to_event_id"])
                      for h in range(1, H + 1)], ignore_index=True)
     tH = evH["time"].to_numpy(float)

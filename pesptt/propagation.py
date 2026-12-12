@@ -120,7 +120,7 @@ def delay_statistics(events, processes, scenarios, H, method="fast"):
         init = R.sum()  # sum of the delays actually applied
         obj = round(d.sum())
         rows.append({"scenario": sc["id"], "initialDelay": init, "objval": obj,
-                     "initialDelayPerH": round(init / H), "objvalPerH": round(obj / H),
+                     "initialDelayPerPeriod": round(init / H), "objvalPerPeriod": round(obj / H),
                      "unrecoveredDelay": obj - init})
     D = np.column_stack(ev_delays)
     # route = line without the period suffix (_h<k>); MATLAB cut 3 characters
@@ -158,5 +158,5 @@ def robustness_eval(events, processes, scenarios, T, H=4, matlab_compat=False,
         from .scenarios import to_scenarios
         scenarios = to_scenarios(scenarios, prH)
     per_sc, per_route, D = delay_statistics(evH, prH, scenarios, H, method=method)
-    return {"RobustCost": round(per_sc["objvalPerH"].mean()), "DelayOutput": per_sc,
+    return {"RobustCost": round(per_sc["objvalPerPeriod"].mean()), "DelayOutput": per_sc,
             "Route": per_route, "H": H, "eventsH": evH, "processesH": prH, "eventDelays": D}

@@ -121,7 +121,7 @@ def run(cfg: Config, quiet: bool = False) -> dict:
             say(f"  warning: {c.message}")
         summary["RobustCost"] = rob["RobustCost"]
         summary["processes_rolled_out"] = len(rob["processesH"])
-        summary["primary_delay_per_period"] = round(rob["DelayOutput"]["initialDelayPerH"].mean())
+        summary["primary_delay_per_period"] = round(rob["DelayOutput"]["initialDelayPerPeriod"].mean())
         rob["DelayOutput"].to_csv(out / "delay_scenarios.csv", index=False)
         rob["Route"].to_csv(out / "delay_routes.csv", index=False)
         if cfg.output.plot:

@@ -16,7 +16,7 @@ BLUE = LinearSegmentedColormap.from_list(
 INK, INK_ON_DARK, MUTED, EMPTY = "#1f1f1f", "#ffffff", "#6b6b6b", "#e6e6e6"
 
 PANELS = [("supp_total", "Supplements: run + dwell + connection (s)", "lower = more efficient"),
-          ("RobustCost", "RobustCost: mean delay per hour (s)", "lower = more robust")]
+          ("RobustCost", "RobustCost: mean delay per period (s)", "lower = more robust")]
 
 
 def plot_sweep(df: pd.DataFrame, xkey: str, ykey: str, path):

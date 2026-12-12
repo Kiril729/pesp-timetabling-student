@@ -5,12 +5,12 @@ k-th entry is added to the k-th process of the rolled-out graph. Which
 process that is depends on the timetable (deleted arcs) and on added
 processes, so the same R hits different processes for different
 timetables. Here every delay is attached to a process identity
-(hour, from_event_id, to_event_id, process_type) of the one-period graph,
+(period, from_event_id, to_event_id, process_type) of the one-period graph,
 so every timetable is tested against exactly the same disturbances.
 
 Default model, fitted to the legacy scenarios (see pesptt/analyse_legacy.py):
 each run and thru process, except a run into a line's terminus, gets an
-independent primary delay round(Exp(mu)) seconds, mu = 5, in each of H hours.
+independent primary delay round(Exp(mu)) seconds, mu = 5, in each of H periods.
 
     python3 -m pesptt.scenarios --network den_haag_utrecht --n 10 --mu 5 --H 4 --seed 1 --out x.csv
 """
@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-KEY = ["hour", "from_event_id", "to_event_id", "process_type"]
+KEY = ["period", "from_event_id", "to_event_id", "process_type"]
 
 
 def eligible_processes(network, types=("run", "thru"), exclude_terminal_runs: bool = True,
@@ -40,7 +40,7 @@ def generate(network, n: int = 10, mu: float = 5.0,
              H: int = 4, seed: int = 1, types=("run", "thru"),
              exclude_terminal_runs: bool = True, distribution: str = "exponential",
              p: float = 1.0) -> pd.DataFrame:
-    """Draw n scenarios. Returns one row per (scenario, hour, eligible process).
+    """Draw n scenarios. Returns one row per (scenario, period, eligible process).
 
     distribution: "exponential" -> round(Exp(mu)) seconds (legacy model);
     p: probability that an eligible process is disturbed at all (legacy: 1).
@@ -56,7 +56,7 @@ def generate(network, n: int = 10, mu: float = 5.0,
                 raise ValueError(f"unknown distribution '{distribution}'")
             if p < 1.0:
                 d = d * (rng.random(len(base)) < p)
-            frames.append(base.assign(scenario=s, hour=h, delay=d.astype(int)))
+            frames.append(base.assign(scenario=s, period=h, delay=d.astype(int)))
     df = pd.concat(frames, ignore_index=True)
     return df[["scenario"] + KEY + ["delay"]]
 
@@ -70,11 +70,12 @@ def save(df: pd.DataFrame, path, meta: dict | None = None) -> None:
 
 
 def load(path) -> pd.DataFrame:
-    return pd.read_csv(path, comment="#")
+    # files written before the rename call the rolled-out period "hour"
+    return pd.read_csv(path, comment="#").rename(columns={"hour": "period"})
 
 
 def to_scenarios(df: pd.DataFrame, processesH: pd.DataFrame) -> list[dict]:
-    """Align keyed delays to a rolled-out graph (needs rollout's hour/base_* columns).
+    """Align keyed delays to a rolled-out graph (needs rollout's period/base_* columns).
 
     Returns scenario dicts like load_disturbances() gives, with R aligned
     to processesH row by row (0 for processes without a primary delay).

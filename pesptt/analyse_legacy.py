@@ -29,7 +29,7 @@ def main():
     active = (R > 0).any(0)
     x = R[:, active].ravel()                                  # values at ever-delayed positions
 
-    # which process types sit at the active positions of hour 1 (positions 1..137 = run/thru/dwell rows)
+    # which process types sit at the active positions of period 1 (positions 1..137 = run/thru/dwell rows)
     h1 = pd.DataFrame({"type": pr["process_type"], "active": active[:len(pr)]})
     last = set(ev.groupby("line_id")["event_id"].max())
     h1["into_terminus"] = pr["to_event_id"].isin(last) & (pr["process_type"] == "run")
@@ -65,13 +65,13 @@ def main():
         f"- Total primary delay per scenario: {tot.min():.0f}-{tot.max():.0f} s (mean {tot.mean():.0f}); "
         f"`initialDelay` = sum(R), `minDelay` = 0, `maxDelay` = max(R).",
         f"- Only {active.sum()} positions are ever non-zero, the same in every scenario "
-        f"({active.sum() / 4:.0f} per hour over 4 hours).",
+        f"({active.sum() / 4:.0f} per period over 4 periods).",
         f"- Values at those positions: mean {x.mean():.2f} s, P(0) = {(x == 0).mean():.3f}, "
         f"max {x.max():.0f} s. round(Exp({mu:g})) gives mean {mu:g}, P(0) = {1 - exp(-0.5 / mu):.3f}.",
         "- Delay size does not depend on the process length "
         "(correlation with minimum running time about 0).",
         "",
-        "## Which processes are delayed (hour 1, our process order)",
+        "## Which processes are delayed (period 1, our process order)",
         "",
         tab.to_markdown(),
         "",
@@ -80,17 +80,17 @@ def main():
         "",
         "## Indexing problem",
         "",
-        "Hour 2 starts at position 526, so the generator's graph had 525 processes per "
-        "hour (our CSV has 524: the generator's graph had one extra process, probably a "
-        "connection). Later hours shift further because the rollout deletes arcs. As R "
+        "Period 2 starts at position 526, so the generator's graph had 525 processes per "
+        "period (our CSV has 524: the generator's graph had one extra process, probably a "
+        "connection). Later periods shift further because the rollout deletes arcs. As R "
         "is applied by position, the same R hits different processes for different "
         "timetables and networks.",
         "",
         "## Generator (delays.py)",
         "",
-        "Same model, keyed by (hour, from_event_id, to_event_id, process_type) of the "
+        "Same model, keyed by (period, from_event_id, to_event_id, process_type) of the "
         "one-period graph: every eligible run/thru process gets round(Exp(mu)) seconds "
-        "in each hour, independently. Parameters in [disturbances] of the config.",
+        "in each period, independently. Parameters in [disturbances] of the config.",
         "",
         "![](delay_distribution.png)",
     ]

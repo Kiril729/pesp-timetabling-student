@@ -57,7 +57,7 @@ class Robustness:
     enabled: bool = True
     H: int = 4
     scenarios: str = "generated"   # "generated" (keyed, [disturbances]) or "legacy" (.mat, positional)
-    matlab_compat: bool = False    # rollout as multiplyEAG_v2 (drops valid arcs in hour H-1)
+    matlab_compat: bool = False    # rollout as multiplyEAG_v2 (drops valid arcs in period H-1)
     method: str = "fast"           # "fast" (longest path) or "lp"
 
 
