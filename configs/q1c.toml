@@ -1,0 +1,12 @@
+# 1c: regular 15-minute intervals. TEMPLATE: add one [[constraints]] block per
+# pair of trains (see base.toml and Appendix A of the assignment).
+extends = "q1a.toml"
+name    = "q1c"
+
+# [[constraints]]
+# type = "sync"
+# from = { line = "...", station = "...", event = "..." }
+# to   = { line = "...", station = "...", event = "..." }
+# min  = ...
+# max  = ...
+# note = "..."

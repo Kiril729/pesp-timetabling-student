@@ -1,0 +1,19 @@
+# Den Haag Centraal - Gouda - Utrecht corridor (assignment network)
+name        = "Den Haag - Utrecht corridor"
+period      = 1800          # s; every line runs twice per hour, one run per 30 min pattern
+description = "8 line-directions (IC 1700/2000, SPR 9800/19800), double track, headways 120 s dep / 180 s arr"
+
+[files]
+events    = "events.csv"
+processes = "processes.csv"
+stations  = "stations.csv"     # station_abbr, name, lat, lon, km (coordinates approximate)
+legacy_scenarios = "legacy_DisturbanceScenarios.mat"
+
+[categories]                   # regex on line_id -> train category (first match wins); used in plots
+"^IC" = "Intercity"
+"^S"  = "Sprinter"
+"^F"  = "Freight"
+
+[headways]                     # rule used to (re)generate 'infra' processes, e.g. after changing frequencies:
+dep = 120                      # between departures (0-dep, 1-depthru) with the same station and far station
+arr = 180                      # between arrivals (2-arrthru, 3-arr) with the same station and far station

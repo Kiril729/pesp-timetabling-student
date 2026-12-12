@@ -1,0 +1,17 @@
+# 3c: let IC1701 overtake S19801 at Gd for a faster Gvc -> Gdg trip.
+# TEMPLATE: start from your configuration of 3b and choose which processes to change.
+# Candidates: the S19801 dwell at Gd, the headway (infra) processes between
+# IC1701 and S19801 around Gd, and the weights w_dwell / w_conn.
+extends = "q1a.toml"          # replace by your 3b file
+name    = "q3c"
+
+# [weights]
+# dwell = 1
+# connection = 1
+
+# [[overrides]]
+# from = { line = "...", station = "...", event = "..." }
+# to   = { line = "...", station = "...", event = "..." }
+# min  = ...
+# max  = ...
+# note = "..."

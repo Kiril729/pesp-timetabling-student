@@ -1,0 +1,9 @@
+*.pyc
+.ipynb_checkpoints/
+__pycache__/
+out/
+out_*/
+scenarios/
+
+# original course material (third-party): never pushed
+instructor/reference/
